@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futbol Kariyer</title>
+<style>
+body{margin:0;background:#0b6623;color:white;font-family:Arial;text-align:center}
+canvas{background:#0a5;margin:auto;display:block}
+</style>
+</head>
+<body>
+
+<h3 id="info"></h3>
+<canvas id="game" width="360" height="600"></canvas>
+<p>Kaleye dokun, şut at ⚽</p>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const info=document.getElementById("info");
+
+let yas=8, gol=0, takim="Altyapı FK";
+let top={x:180,y:460,r:8};
+let kaleci={x:150,dir:3};
+
+function bilgi(){
+info.innerHTML=`🏟️ ${takim} | ⚽ ${gol} | 🎂 ${yas}`;
+}
+
+function ciz(){
+ctx.clearRect(0,0,360,600);
+ctx.fillStyle="white";
+ctx.fillRect(80,50,200,15);
+ctx.fillStyle="black";
+ctx.fillRect(kaleci.x,70,40,10);
+ctx.beginPath();
+ctx.arc(top.x,top.y,top.r,0,Math.PI*2);
+ctx.fill();
+kaleci.x+=kaleci.dir;
+if(kaleci.x<80||kaleci.x>240) kaleci.dir*=-1;
+}
+
+canvas.addEventListener("click",e=>{
+let r=canvas.getBoundingClientRect();
+let hedefX=e.clientX-r.left;
+let anim=setInterval(()=>{
+top.y-=12;
+top.x+=(hedefX-top.x)/8;
+if(top.y<80){
+clearInterval(anim);
+if(!(top.x>kaleci.x && top.x<kaleci.x+40)){
+gol++; yas++;
+if(gol==5) takim="Beşiktaş";
+if(gol==10) takim="Galatasaray";
+if(gol==15) takim="Real Madrid";
+}
+top.x=180; top.y=460;
+bilgi();
+if(yas>=41){
+alert("41 yaşında efsane veda!");
+location.reload();
+}
+}
+},25);
+});
+
+bilgi();
+setInterval(ciz,30);
+</script>
+
+</body>
+</html>
